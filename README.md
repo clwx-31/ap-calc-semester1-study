@@ -47,4 +47,4 @@ This repository is configured with:
 
 Once GitHub Pages is set to **Source: GitHub Actions** under **Settings → Pages**, every push to `main` automatically publishes the site to:
 
-`https://<your-github-username>.github.io/ap-calc-semester1-study/`
+**Live Site:** https://clwx-31.github.io/ap-calc-semester1-study/
