@@ -1,0 +1,118 @@
+import React, { useEffect, useState } from 'react';
+import { Layout } from './components/Layout';
+import { ALL_QUIZ_QUESTIONS, MODULES } from './data/modules';
+import { useStudyProgress, useTheme } from './hooks/useStudyProgress';
+import type { ModuleId, RouteId } from './types/study';
+import { OverviewPage } from './views/OverviewPage';
+import { ModulePage } from './views/ModulePage';
+import { ReviewPacketPage } from './views/ReviewPacketPage';
+import { FormulaModal, FormulaSheetContent } from './views/FormulaSheetView';
+import { FinalExamPage } from './views/FinalExamPage';
+
+const VALID_ROUTES: RouteId[] = [
+  'overview',
+  'module-1',
+  'module-2',
+  'module-3',
+  'module-4',
+  'module-5',
+  'module-6',
+  'review-packet',
+  'formula-sheet',
+  'final-exam',
+];
+
+function routeFromHash(): RouteId {
+  const raw = window.location.hash.replace(/^#\/?/, '') as RouteId;
+  return VALID_ROUTES.includes(raw) ? raw : 'overview';
+}
+
+export const App: React.FC = () => {
+  const [activeRoute, setActiveRoute] = useState<RouteId>(routeFromHash);
+  const [formulaModalOpen, setFormulaModalOpen] = useState(false);
+
+  const { dark, toggleTheme } = useTheme();
+  const {
+    progress,
+    recordAnswer,
+    togglePacketProblem,
+    recordExamResult,
+    resetProgress,
+    getModuleMastery,
+  } = useStudyProgress();
+
+  useEffect(() => {
+    const onHashChange = () => setActiveRoute(routeFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigate = (route: RouteId) => {
+    setActiveRoute(route);
+    window.location.hash = route === 'overview' ? '' : route;
+  };
+
+  const getMasteryPercent = (id: ModuleId) =>
+    getModuleMastery(id, ALL_QUIZ_QUESTIONS).percent;
+
+  const activeModule = MODULES.find((m) => m.id === activeRoute);
+
+  return (
+    <Layout
+      activeRoute={activeRoute}
+      onNavigate={navigate}
+      modules={MODULES}
+      getMasteryPercent={getMasteryPercent}
+      packetCompletedCount={progress.completedPacket.length}
+      dark={dark}
+      onToggleTheme={toggleTheme}
+      onOpenFormulaModal={() => setFormulaModalOpen(true)}
+    >
+      {activeRoute === 'overview' && (
+        <OverviewPage
+          modules={MODULES}
+          progress={progress}
+          getMasteryPercent={getMasteryPercent}
+          onNavigate={navigate}
+          onResetProgress={resetProgress}
+        />
+      )}
+
+      {activeModule && (
+        <ModulePage
+          module={activeModule}
+          allModules={MODULES}
+          savedResults={progress.quizResults}
+          onRecordAnswer={recordAnswer}
+          onNavigate={navigate}
+        />
+      )}
+
+      {activeRoute === 'review-packet' && (
+        <ReviewPacketPage
+          completedPacket={progress.completedPacket}
+          onToggleProblem={togglePacketProblem}
+          onNavigate={navigate}
+        />
+      )}
+
+      {activeRoute === 'formula-sheet' && <FormulaSheetContent />}
+
+      {activeRoute === 'final-exam' && (
+        <FinalExamPage
+          bestScore={progress.bestExamScore}
+          examsCompleted={progress.examsCompleted}
+          onRecordAnswer={recordAnswer}
+          onRecordExamResult={recordExamResult}
+          onNavigate={navigate}
+        />
+      )}
+
+      <FormulaModal
+        open={formulaModalOpen}
+        onClose={() => setFormulaModalOpen(false)}
+      />
+    </Layout>
+  );
+};
+export default App;
