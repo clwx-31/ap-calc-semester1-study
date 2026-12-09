@@ -25,6 +25,57 @@ interface StartDiagnosticSectionProps {
   onResetUnit5: () => void;
 }
 
+const FOCUS_53_54_TOPICS: {
+  id: string;
+  title: string;
+  keyFormula: string;
+  target: Unit5SectionId;
+  problemIds: string[];
+}[] = [
+  {
+    id: 'ftc-init',
+    title: '1. FTC (F vs. f) & Initial Value',
+    keyFormula: '$Q(b) = Q(a) + \\int_a^b Q\'(t)\\,dt$',
+    target: 'ftc-53',
+    problemIds: ['u5-ftc-1', 'u5-ftc-2', 'u5-ftc-3', 'u5-ftc-4', 'u5-ftc-5', 'u5-ftc-6', 'u5-ftc-7', 'u5-ftc-8', 'u5-ftc-9'],
+  },
+  {
+    id: 'motion',
+    title: '2. Motion: Distance & Zero-Crossings',
+    keyFormula: '$\\int |v(t)|\\,dt$ (solve $v(t)=0$ & check sign!)',
+    target: 'ftc-53',
+    problemIds: ['u5-ftc-10', 'u5-ftc-11', 'u5-ftc-12'],
+  },
+  {
+    id: 'rules-sym',
+    title: '3. Integral Rules, Traps & Symmetry',
+    keyFormula: '$\\int_{-A}^A \\text{odd} = 0$, $\\int_a^b k = k(b-a)$',
+    target: 'properties-54',
+    problemIds: ['u5-prop-1', 'u5-prop-2', 'u5-prop-3', 'u5-prop-4', 'u5-prop-5', 'u5-prop-6', 'u5-prop-7', 'u5-prop-8'],
+  },
+  {
+    id: 'area-curves',
+    title: '4. Area Between Curves & Switches',
+    keyFormula: '$\\int_a^b (\\text{Top} - \\text{Bottom})\\,dx$',
+    target: 'properties-54',
+    problemIds: ['u5-prop-9', 'u5-prop-10', 'u5-set-7'],
+  },
+  {
+    id: 'avg-val',
+    title: '5. Avg Value vs. AROC & Weighted Avg',
+    keyFormula: '$\\frac{1}{b-a}\\int_a^b f(x)\\,dx \\neq \\frac{f(b)-f(a)}{b-a}$',
+    target: 'properties-54',
+    problemIds: ['u5-avg-1', 'u5-avg-2', 'u5-avg-3', 'u5-avg-4', 'u5-avg-5', 'u5-avg-6'],
+  },
+  {
+    id: 'setup-words',
+    title: '6. Integral Setups & Word Meanings',
+    keyFormula: 'Bounds + integrand + units sentence',
+    target: 'setup-interpret',
+    problemIds: ['u5-set-1', 'u5-set-2', 'u5-set-3', 'u5-set-4', 'u5-set-5', 'u5-set-6', 'u5-set-8'],
+  },
+];
+
 const STUDY_PATHS = [
   {
     id: '45',
@@ -244,6 +295,67 @@ export const StartDiagnosticSection: React.FC<StartDiagnosticSectionProps> = ({
           </div>
         </section>
       )}
+
+      {/* All 6 High-Priority 5.3–5.4 Focus Areas Spotlight */}
+      <section className="rounded-2xl border border-amber-200 bg-white p-5 shadow-xs dark:border-amber-900/50 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              All 6 High-Priority 5.3–5.4 Focus Areas
+            </div>
+            <h2 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
+              Direct Jump &amp; Mastery Tracker for Every 5.3–5.4 Skill
+            </h2>
+          </div>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Click any card to jump straight to its lesson, lab &amp; drills
+          </span>
+        </div>
+
+        <div className="mt-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {FOCUS_53_54_TOPICS.map((ft) => {
+            const done = ft.problemIds.filter((id) =>
+              progress.independentCorrect.includes(id),
+            ).length;
+            const total = ft.problemIds.length;
+            const pct = Math.round((done / total) * 100);
+            return (
+              <button
+                key={ft.id}
+                type="button"
+                onClick={() => onSelectSection(ft.target)}
+                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-left transition hover:border-navy-400 hover:bg-white dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/60"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900 group-hover:text-navy-700 dark:text-white dark:group-hover:text-blue-300">
+                      {ft.title}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5" />
+                  </div>
+                  <div className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+                    <MathText text={ft.keyFormula} />
+                  </div>
+                </div>
+                <div className="mt-3 space-y-1">
+                  <div className="flex justify-between font-mono text-[11px]">
+                    <span className="text-slate-500 dark:text-slate-400">Indep. mastery</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                      {done}/{total} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Two-Column Grid: 7-Topic Checklist + Study Paths */}
       <div className="grid gap-5 lg:grid-cols-12">
