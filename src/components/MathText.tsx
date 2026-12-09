@@ -34,26 +34,157 @@ export const MathBlock: React.FC<MathBlockProps> = ({
   }
   return (
     <span
-      className={className}
+      className={`inline-math ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 };
 
-interface Segment {
-  type: 'text' | 'inline-math' | 'display-math';
+/**
+ * Finds the closing `$` for an inline math span starting at `startIdx`,
+ * skipping escaped `\$` (an odd number of preceding backslashes).
+ */
+function findClosingDollar(input: string, startIdx: number): number {
+  let i = startIdx;
+  while (i < input.length) {
+    if (input[i] === '$') {
+      let backslashes = 0;
+      let j = i - 1;
+      while (j >= startIdx && input[j] === '\\') {
+        backslashes++;
+        j--;
+      }
+      if (backslashes % 2 === 0) {
+        return i;
+      }
+    }
+    i++;
+  }
+  return -1;
+}
+
+/**
+ * Finds a closing markdown delimiter (`**` or `*`) outside any inline `$...$` math span.
+ */
+function findClosingDelimiter(input: string, startIdx: number, delim: '**' | '*'): number {
+  let i = startIdx;
+  while (i < input.length) {
+    if (input[i] === '$' && input[i + 1] !== '$') {
+      const endMath = findClosingDollar(input, i + 1);
+      if (endMath !== -1) {
+        i = endMath + 1;
+        continue;
+      }
+    }
+    if (delim === '**') {
+      if (input[i] === '*' && input[i + 1] === '*') {
+        return i;
+      }
+    } else {
+      if (input[i] === '*' && input[i + 1] !== '*' && input[i - 1] !== '*') {
+        return i;
+      }
+    }
+    i++;
+  }
+  return -1;
+}
+
+/**
+ * Recursively parses inline prose containing `**bold**`, `*italic*`, and `$...$` math,
+ * cleanly supporting math nested inside bold/italic spans and `\$` inside math.
+ */
+function parseInline(input: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  let i = 0;
+  let textBuf = '';
+  let tokenIdx = 0;
+
+  const flushText = () => {
+    if (textBuf) {
+      nodes.push(<React.Fragment key={`${keyPrefix}-t-${tokenIdx++}`}>{textBuf}</React.Fragment>);
+      textBuf = '';
+    }
+  };
+
+  while (i < input.length) {
+    // Inline math: $...$
+    if (input[i] === '$' && input[i + 1] !== '$') {
+      const endMath = findClosingDollar(input, i + 1);
+      if (endMath !== -1) {
+        flushText();
+        const expr = input.slice(i + 1, endMath);
+        nodes.push(<MathBlock key={`${keyPrefix}-m-${tokenIdx++}`} math={expr} display={false} />);
+        i = endMath + 1;
+        continue;
+      }
+    }
+
+    // Bold: **...**
+    if (input[i] === '*' && input[i + 1] === '*') {
+      const endBold = findClosingDelimiter(input, i + 2, '**');
+      if (endBold !== -1 && endBold > i + 2) {
+        flushText();
+        const inner = input.slice(i + 2, endBold);
+        nodes.push(
+          <strong
+            key={`${keyPrefix}-b-${tokenIdx++}`}
+            className="font-semibold text-slate-900 dark:text-slate-100"
+          >
+            {parseInline(inner, `${keyPrefix}-bi-${tokenIdx}`)}
+          </strong>,
+        );
+        i = endBold + 2;
+        continue;
+      }
+    }
+
+    // Italic: *...* (must not be followed by space, and closing must not be preceded by space)
+    if (input[i] === '*' && input[i + 1] !== '*' && input[i + 1] !== ' ') {
+      const endItal = findClosingDelimiter(input, i + 1, '*');
+      if (endItal !== -1 && endItal > i + 1 && input[endItal - 1] !== ' ') {
+        flushText();
+        const inner = input.slice(i + 1, endItal);
+        nodes.push(
+          <em key={`${keyPrefix}-i-${tokenIdx++}`} className="italic">
+            {parseInline(inner, `${keyPrefix}-ii-${tokenIdx}`)}
+          </em>,
+        );
+        i = endItal + 1;
+        continue;
+      }
+    }
+
+    // Newline inside inline block
+    if (input[i] === '\n') {
+      flushText();
+      nodes.push(<br key={`${keyPrefix}-br-${tokenIdx++}`} />);
+      i++;
+      continue;
+    }
+
+    textBuf += input[i];
+    i++;
+  }
+
+  flushText();
+  return nodes;
+}
+
+interface TopSegment {
+  type: 'inline' | 'display-math';
   value: string;
 }
 
-function tokenizeMath(input: string): Segment[] {
-  const segments: Segment[] = [];
+function splitDisplayMath(input: string): TopSegment[] {
+  const segments: TopSegment[] = [];
   let i = 0;
-  let buffer = '';
+  let buf = '';
 
-  const flushText = () => {
-    if (buffer) {
-      segments.push({ type: 'text', value: buffer });
-      buffer = '';
+  const flush = () => {
+    if (buf) {
+      segments.push({ type: 'inline', value: buf });
+      buf = '';
     }
   };
 
@@ -61,46 +192,17 @@ function tokenizeMath(input: string): Segment[] {
     if (input[i] === '$' && input[i + 1] === '$') {
       const end = input.indexOf('$$', i + 2);
       if (end !== -1) {
-        flushText();
+        flush();
         segments.push({ type: 'display-math', value: input.slice(i + 2, end).trim() });
         i = end + 2;
         continue;
       }
     }
-    if (input[i] === '$' && input[i + 1] !== '$') {
-      let end = i + 1;
-      while (end < input.length) {
-        if (input[end] === '$' && input[end - 1] !== '\\') {
-          break;
-        }
-        end++;
-      }
-      if (end < input.length && input[end] === '$') {
-        flushText();
-        segments.push({ type: 'inline-math', value: input.slice(i + 1, end) });
-        i = end + 1;
-        continue;
-      }
-    }
-    buffer += input[i];
+    buf += input[i];
     i++;
   }
-  flushText();
+  flush();
   return segments;
-}
-
-function renderFormattedText(text: string, keyPrefix: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return (
-        <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold text-slate-900 dark:text-slate-100">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <React.Fragment key={`${keyPrefix}-t-${idx}`}>{part}</React.Fragment>;
-  });
 }
 
 interface MathTextProps {
@@ -109,29 +211,17 @@ interface MathTextProps {
 }
 
 export const MathText: React.FC<MathTextProps> = ({ text, className = '' }) => {
-  const segments = useMemo(() => tokenizeMath(text), [text]);
+  const segments = useMemo(() => splitDisplayMath(text), [text]);
 
   return (
     <span className={className}>
-      {segments.map((seg, idx) => {
-        if (seg.type === 'display-math') {
-          return <MathBlock key={idx} math={seg.value} display />;
-        }
-        if (seg.type === 'inline-math') {
-          return <MathBlock key={idx} math={seg.value} display={false} />;
-        }
-        const lines = seg.value.split('\n');
-        return (
-          <React.Fragment key={idx}>
-            {lines.map((line, lIdx) => (
-              <React.Fragment key={lIdx}>
-                {lIdx > 0 && <br />}
-                {renderFormattedText(line, `${idx}-${lIdx}`)}
-              </React.Fragment>
-            ))}
-          </React.Fragment>
-        );
-      })}
+      {segments.map((seg, idx) =>
+        seg.type === 'display-math' ? (
+          <MathBlock key={idx} math={seg.value} display />
+        ) : (
+          <React.Fragment key={idx}>{parseInline(seg.value, `s-${idx}`)}</React.Fragment>
+        ),
+      )}
     </span>
   );
 };

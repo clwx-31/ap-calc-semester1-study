@@ -189,51 +189,51 @@ export const FinalReviewSheetSection: React.FC<{ progress: Unit5Progress }> = ({
 
       {/* Core Formulas Compact Grid */}
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-serif text-base font-bold text-navy-800 dark:text-blue-300">
             1. Numerical Methods &amp; Over/Under Rules
           </h3>
           <MathBlock math="L=\sum f(x_{i-1})\Delta x_i, \; R=\sum f(x_i)\Delta x_i, \; T=\sum \frac{f(x_{i-1})+f(x_i)}{2}\Delta x_i = \frac{L+R}{2}" />
-          <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-            <li><MathText text="• **Increasing:** $L \\le \\int f \\le R$ | **Decreasing:** $R \\le \\int f \\le L$" /></li>
-            <li><MathText text="• **Concave Up:** $M \\le \\int f \\le T$ | **Concave Down:** $T \\le \\int f \\le M$" /></li>
-            <li><MathText text="• **Monotone Gap:** $|R_n - L_n| = \\Delta x\\,|f(b)-f(a)|$. Midpoint requires actual midpoint inputs!" /></li>
+          <ul className="space-y-2 text-slate-700 dark:text-slate-200">
+            <li><MathText text={String.raw`• **Increasing:** $L \le \int f \le R$ | **Decreasing:** $R \le \int f \le L$`} /></li>
+            <li><MathText text={String.raw`• **Concave Up:** $M \le \int f \le T$ | **Concave Down:** $T \le \int f \le M$`} /></li>
+            <li><MathText text={String.raw`• **Monotone Gap:** $|R_n - L_n| = \Delta x\,|f(b)-f(a)|$. Midpoint requires actual midpoint inputs!`} /></li>
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-serif text-base font-bold text-navy-800 dark:text-blue-300">
             2. Geometry, Signed Area &amp; FTC
           </h3>
           <MathBlock math="\int_a^b f = A_{\text{above}} - A_{\text{below}}, \quad \int_a^b |f| = A_{\text{above}} + A_{\text{below}}, \quad Q(b)=Q(a)+\int_a^b Q'" />
-          <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-            <li><MathText text="• Triangle $\\frac{1}{2}bh$, Trapezoid $\\frac{h_1+h_2}{2}w$, Semicircle $\\frac{1}{2}\\pi r^2$, Quarter circle $\\frac{1}{4}\\pi r^2$." /></li>
-            <li><MathText text="• **FTC:** $F'=f \\implies \\int_a^b f = F(b)-F(a)$ (NEVER $f(b)-f(a)$!)." /></li>
-            <li><MathText text="• **Motion:** Solve $v(t)=0$ &amp; check sign change before splitting for distance." /></li>
+          <ul className="space-y-2 text-slate-700 dark:text-slate-200">
+            <li><MathText text={String.raw`• Triangle $\frac{1}{2}bh$, Trapezoid $\frac{h_1+h_2}{2}w$, Semicircle $\frac{1}{2}\pi r^2$, Quarter circle $\frac{1}{4}\pi r^2$.`} /></li>
+            <li><MathText text={String.raw`• **FTC:** $F'=f \implies \int_a^b f = F(b)-F(a)$ (NEVER $f(b)-f(a)$!).`} /></li>
+            <li><MathText text="• **Motion:** Solve $v(t)=0$ & check sign change before splitting for distance." /></li>
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-serif text-base font-bold text-navy-800 dark:text-blue-300">
             3. Integral Rules, Symmetry &amp; Average Value
           </h3>
           <MathBlock math="\int_b^a f = -\int_a^b f, \quad \int_a^b k\,dx = k(b-a), \quad \int_{a-c}^{b-c} f(x+c)\,dx = \int_a^b f(u)\,du" />
-          <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-            <li><MathText text="• **Even:** $\\int_{-A}^A f = 2\\int_0^A f$ | **Odd:** $\\int_{-A}^A f = 0$ (symmetric limits only!)." /></li>
-            <li><MathText text="• **Weighted Avg:** $f_{\\text{avg},[a,b]} = \\frac{(c-a)A + (b-c)B}{b-a}$." /></li>
-            <li><MathText text="• **Illegal traps:** $\\int fg \\neq (\\int f)(\\int g)$, $\\int f^2 \\neq (\\int f)^2$, $\\int \\sqrt{f} \\neq \\sqrt{\\int f}$." /></li>
+          <ul className="space-y-2 text-slate-700 dark:text-slate-200">
+            <li><MathText text={String.raw`• **Even:** $\int_{-A}^A f = 2\int_0^A f$ | **Odd:** $\int_{-A}^A f = 0$ (symmetric limits only!).`} /></li>
+            <li><MathText text={String.raw`• **Weighted Avg:** $f_{\text{avg},[a,b]} = \frac{(c-a)A + (b-c)B}{b-a}$.`} /></li>
+            <li><MathText text={String.raw`• **Illegal traps:** $\int fg \neq (\int f)(\int g)$, $\int f^2 \neq (\int f)^2$, $\int \sqrt{f} \neq \sqrt{\int f}$.`} /></li>
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 text-xs print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 text-sm print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
           <h3 className="font-serif text-base font-bold text-rose-700 dark:text-rose-400">
             4. Units Checklist &amp; Top Sign/Width Traps
           </h3>
-          <ul className="mt-1 space-y-1 text-slate-700 dark:text-slate-300">
-            <li><MathText text="• **Integral units:** (integrand units) $\\times$ (input units). **Average value units:** same as integrand!" /></li>
-            <li><MathText text="• **Uneven tables:** Multiply each slice by its OWN width $\\Delta x_i$." /></li>
+          <ul className="mt-2 space-y-2 text-slate-700 dark:text-slate-200">
+            <li><MathText text={String.raw`• **Integral units:** (integrand units) $\times$ (input units). **Average value units:** same as integrand!`} /></li>
+            <li><MathText text={String.raw`• **Uneven tables:** Multiply each slice by its OWN width $\Delta x_i$.`} /></li>
             <li><MathText text="• **Time units:** Match mph with hours, not minutes." /></li>
-            <li><MathText text="• **Removal rate $R \\ge 0$:** Remaining $= Q(0) - \\int R$." /></li>
+            <li><MathText text={String.raw`• **Removal rate $R \ge 0$:** Remaining $= Q(0) - \int R$.`} /></li>
             <li><MathText text="• **Context frame:** “Net change / total [quantity] from [a] to [b], in [units].”" /></li>
           </ul>
         </section>

@@ -12,6 +12,7 @@ import { Section54DeepDive } from './sections/Section54DeepDive';
 import { SetupInterpretSection } from './sections/SetupInterpretSection';
 import { PracticeMockSection } from './sections/PracticeMockSection';
 import { FinalReviewSheetSection, MistakesSection } from './sections/MistakesAndReviewSections';
+import { SatPdfReviewSection } from './sections/SatPdfReviewSection';
 
 const SECTIONS: {
   id: Unit5SectionId;
@@ -19,6 +20,7 @@ const SECTIONS: {
   priority?: boolean;
 }[] = [
   { id: 'start', shortLabel: '1. Start / Diagnostic' },
+  { id: 'sat-pdf-review', shortLabel: '★ PDF Review (SAT Mode)', priority: true },
   { id: 'foundations', shortLabel: '2. 5.1–5.2 Foundations' },
   { id: 'riemann-lab', shortLabel: '3. Riemann Sums Lab' },
   { id: 'geometry', shortLabel: '4. Geometry & Signed Area' },
@@ -116,6 +118,8 @@ export const Unit5TestPrepPage: React.FC = () => {
           onResetUnit5={resetUnit5Progress}
         />
       )}
+
+      {activeSection === 'sat-pdf-review' && <SatPdfReviewSection />}
 
       {activeSection === 'foundations' && (
         <FoundationsSection

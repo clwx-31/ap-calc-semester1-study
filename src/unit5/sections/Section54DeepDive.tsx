@@ -175,30 +175,30 @@ export const Section54DeepDive: React.FC<Section54Props> = ({
             <div className="font-bold text-navy-700 dark:text-blue-300">
               <MathText text="Even & Odd Symmetry ($A > 0$)" />
             </div>
-            <ul className="mt-1.5 space-y-1.5 text-slate-700 dark:text-slate-300">
-              <li><MathText text="• **Even ($f(-x)=f(x)$):** $\\int_{-A}^A f = 2\\int_0^A f$" /></li>
-              <li><MathText text="• **Odd ($f(-x)=-f(x)$):** $\\int_{-A}^A f = 0$ (signed net cancels; total area $\\int_{-A}^A |f|$ is still positive!)" /></li>
-              <li><MathText text="• **Asymmetric interval:** Split $[-2, 5] = [-2, 2] \\cup [2, 5]$ to isolate the symmetric core." /></li>
+            <ul className="mt-2 space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              <li><MathText text={String.raw`• **Even ($f(-x)=f(x)$):** $\int_{-A}^A f = 2\int_0^A f$`} /></li>
+              <li><MathText text={String.raw`• **Odd ($f(-x)=-f(x)$):** $\int_{-A}^A f = 0$ (signed net cancels; total area $\int_{-A}^A |f|$ is still positive!)`} /></li>
+              <li><MathText text={String.raw`• **Asymmetric interval:** Split $[-2, 5] = [-2, 2] \cup [2, 5]$ to isolate the symmetric core.`} /></li>
             </ul>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-800/40">
-            <div className="font-bold text-navy-700 dark:text-blue-300">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+            <div className="text-sm font-bold text-navy-700 dark:text-blue-300">
               <MathText text="Comparison & Bounding ($a < b$)" />
             </div>
-            <ul className="mt-1.5 space-y-1.5 text-slate-700 dark:text-slate-300">
-              <li><MathText text="• $m \\le f(x) \\le M \\implies m(b-a) \\le \\int_a^b f \\le M(b-a)$" /></li>
-              <li><MathText text="• $f(x) \\le g(x)$ everywhere on $[a,b] \\implies \\int_a^b f \\le \\int_a^b g$" /></li>
-              <li><MathText text="• **Caution:** On $(0, 1)$, squaring makes numbers SMALLER ($x^2 < x < \\sqrt{x}$); multiplying by a negative constant reverses inequalities!" /></li>
+            <ul className="mt-2 space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              <li><MathText text={String.raw`• $m \le f(x) \le M \implies m(b-a) \le \int_a^b f \le M(b-a)$`} /></li>
+              <li><MathText text={String.raw`• $f(x) \le g(x)$ everywhere on $[a,b] \implies \int_a^b f \le \int_a^b g$`} /></li>
+              <li><MathText text={String.raw`• **Caution:** On $(0, 1)$, squaring makes numbers SMALLER ($x^2 < x < \sqrt{x}$); multiplying by a negative constant reverses inequalities!`} /></li>
             </ul>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-800/40">
-            <div className="font-bold text-navy-700 dark:text-blue-300">Horizontal Shift vs. Scaling Input</div>
-            <ul className="mt-1.5 space-y-1.5 text-slate-700 dark:text-slate-300">
-              <li><MathText text="• **Shifted limits match:** $\\int_{a-c}^{b-c} f(x+c)\\,dx = \\int_a^b f(u)\\,du$" /></li>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+            <div className="text-sm font-bold text-navy-700 dark:text-blue-300">Horizontal Shift vs. Scaling Input</div>
+            <ul className="mt-2 space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              <li><MathText text={String.raw`• **Shifted limits match:** $\int_{a-c}^{b-c} f(x+c)\,dx = \int_a^b f(u)\,du$`} /></li>
               <li><MathText text="• Same region slid horizontally by $c$." /></li>
-              <li><MathText text="• **Caution:** $k\\,f(x)$ scales output by $k$, whereas $f(kx)$ stretches input horizontally—NOT the same!" /></li>
+              <li><MathText text={String.raw`• **Caution:** $k\,f(x)$ scales output by $k$, whereas $f(kx)$ stretches input horizontally—NOT the same!`} /></li>
             </ul>
           </div>
         </div>
@@ -214,8 +214,8 @@ export const Section54DeepDive: React.FC<Section54Props> = ({
         </h3>
         <div className="mt-3 rounded-xl border border-navy-100 bg-navy-50/50 p-4 dark:border-blue-900/50 dark:bg-blue-950/30">
           <MathBlock math="A = \int_a^b [\text{Top}(x) - \text{Bottom}(x)]\,dx \qquad (\text{split wherever } f(x) = g(x) \text{ crosses!})" />
-          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-            <MathText text="**Why it works even below the $x$-axis:** The vertical slice height is $y_{\\text{top}} - y_{\\text{bottom}}$, which measures relative distance between the curves regardless of whether both $y$-values are negative!" />
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+            <MathText text={String.raw`**Why it works even below the $x$-axis:** The vertical slice height is $y_{\text{top}} - y_{\text{bottom}}$, which measures relative distance between the curves regardless of whether both $y$-values are negative!`} />
           </p>
         </div>
       </section>
@@ -227,8 +227,8 @@ export const Section54DeepDive: React.FC<Section54Props> = ({
         <h3 className="font-serif text-xl font-bold text-slate-900 dark:text-white">
           Average Value of a Function — Derivation, Weighted Averages &amp; 3-Way Comparison
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          <MathText text="An integral $\\int_a^b f(x)\\,dx$ adds up infinitely many tiny slices $f(x)\\,dx$ across total width $(b - a)$. Dividing that total signed accumulation by the width $(b - a)$ produces the **constant height** $f_{\\text{avg}}$ that would accumulate the exact same signed area:" />
+        <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+          <MathText text={String.raw`An integral $\int_a^b f(x)\,dx$ adds up infinitely many tiny slices $f(x)\,dx$ across total width $(b - a)$. Dividing that total signed accumulation by the width $(b - a)$ produces the **constant height** $f_{\text{avg}}$ that would accumulate the exact same signed area:`} />
         </p>
 
         <div className="mt-3 rounded-xl border border-navy-100 bg-navy-50/50 p-4 dark:border-blue-900/50 dark:bg-blue-950/30">

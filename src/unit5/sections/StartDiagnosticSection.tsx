@@ -181,6 +181,15 @@ export const StartDiagnosticSection: React.FC<StartDiagnosticSectionProps> = ({
         <div className="mt-4 flex flex-wrap gap-2.5">
           <button
             type="button"
+            onClick={() => onSelectSection('sat-pdf-review')}
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-xs transition hover:bg-amber-400"
+          >
+            <Sparkles className="h-4 w-4" />
+            PDF Review — SAT Mode (24 Mon/Tue Qs)
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
             onClick={() => onSelectSection('ftc-53')}
             className="inline-flex items-center gap-2 rounded-xl bg-navy-700 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-navy-600 dark:bg-blue-600 dark:hover:bg-blue-500"
           >

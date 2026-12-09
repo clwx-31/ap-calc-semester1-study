@@ -36,14 +36,14 @@ export const SetupInterpretSection: React.FC<SetupInterpretProps> = ({
             <div className="font-bold uppercase tracking-wide text-navy-700 dark:text-blue-300">
               Topic 6: 8-Step Integral Setup Procedure
             </div>
-            <ol className="mt-2 space-y-1 text-slate-700 dark:text-slate-300">
+            <ol className="mt-2.5 space-y-2 text-sm text-slate-700 dark:text-slate-200">
               <li>1. Identify the exact target quantity (change, final amount, distance, average, area).</li>
               <li>2. Identify the given rate, derivative, density, or curve.</li>
               <li>3. Confirm the independent variable (time, depth, distance, units).</li>
-              <li><MathText text="4. Convert mismatched units and calendar years (e.g., 2020 $\\to t = 0$)." /></li>
+              <li><MathText text={String.raw`4. Convert mismatched units and calendar years (e.g., 2020 → $t = 0$).`} /></li>
               <li><MathText text="5. Choose lower and upper bounds $[a, b]$." /></li>
-              <li><MathText text="6. Pick integrand: $f$, $|f|$, $I - O$, or $\\text{Top} - \\text{Bottom}$." /></li>
-              <li><MathText text="7. Add initial value $Q(a)$ (for final amount) OR multiply by $\\frac{1}{b-a}$ (for average)." /></li>
+              <li><MathText text={String.raw`6. Pick integrand: $f$, $|f|$, $I - O$, or $\text{Top} - \text{Bottom}$.`} /></li>
+              <li><MathText text={String.raw`7. Add initial value $Q(a)$ (for final amount) OR multiply by $\frac{1}{b-a}$ (for average).`} /></li>
               <li>8. Check output units and sign!</li>
             </ol>
           </div>
@@ -61,8 +61,8 @@ export const SetupInterpretSection: React.FC<SetupInterpretProps> = ({
                 <strong>[result units]</strong>.”
               </blockquote>
             </div>
-            <p className="mt-3 text-slate-700 dark:text-slate-300">
-              <MathText text="**Never write only “area under the curve”!** Watch for: rate at one instant vs. accumulation over an interval, net change vs. final amount, amount removed vs. remaining, and whether $\\frac{1}{b-a}$ turns the units back into an average rate." />
+            <p className="mt-3 text-sm text-slate-700 dark:text-slate-200">
+              <MathText text={String.raw`**Never write only “area under the curve”!** Watch for: rate at one instant vs. accumulation over an interval, net change vs. final amount, amount removed vs. remaining, and whether $\frac{1}{b-a}$ turns the units back into an average rate.`} />
             </p>
           </div>
         </div>

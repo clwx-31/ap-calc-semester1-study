@@ -1,5 +1,6 @@
 export type Unit5SectionId =
   | 'start'
+  | 'sat-pdf-review'
   | 'foundations'
   | 'riemann-lab'
   | 'geometry'
