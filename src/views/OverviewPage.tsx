@@ -57,6 +57,15 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
+                onClick={() => onNavigate('unit-5-prep')}
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-xs transition hover:bg-amber-300"
+              >
+                <Sparkles className="h-4 w-4" />
+                Unit 5 Test Prep (Ch. 5 Test)
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
                 onClick={() => onNavigate('module-1')}
                 className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-navy-800 shadow-xs transition hover:bg-blue-50"
               >

@@ -8,10 +8,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          katex: ['katex'],
-          icons: ['lucide-react'],
+        manualChunks(id) {
+          if (id.includes('node_modules/react')) return 'react';
+          if (id.includes('node_modules/katex')) return 'katex';
+          if (id.includes('node_modules/lucide-react')) return 'icons';
+          if (id.includes('/src/unit5/')) return 'unit5';
+          return undefined;
         },
       },
     },

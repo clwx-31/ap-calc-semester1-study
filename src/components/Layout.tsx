@@ -8,6 +8,7 @@ import {
   FunctionSquare,
   Menu,
   Moon,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -91,6 +92,30 @@ export const Layout: React.FC<LayoutProps> = ({
           >
             <Compass className="h-4 w-4" />
             Study Dashboard
+          </button>
+
+          <button
+            type="button"
+            onClick={() => go('unit-5-prep')}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
+              activeRoute === 'unit-5-prep'
+                ? 'bg-navy-700 text-white shadow-xs dark:bg-blue-600'
+                : 'border border-amber-300/80 bg-amber-50/70 text-amber-950 hover:bg-amber-100/80 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/50'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 shrink-0" />
+              Unit 5 Test Prep
+            </span>
+            <span
+              className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                activeRoute === 'unit-5-prep'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-amber-200/80 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200'
+              }`}
+            >
+              Ch. 5
+            </span>
           </button>
         </div>
 
@@ -236,7 +261,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Desktop + Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 dark:border-slate-800 dark:bg-slate-900 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 print:hidden dark:border-slate-800 dark:bg-slate-900 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -244,9 +269,9 @@ export const Layout: React.FC<LayoutProps> = ({
       </aside>
 
       {/* Main Content Wrapper */}
-      <div className="flex min-h-screen flex-col lg:pl-72">
+      <div className="flex min-h-screen flex-col lg:pl-72 print:pl-0">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200/90 bg-white/85 px-4 backdrop-blur-md sm:px-6 dark:border-slate-800/90 dark:bg-slate-950/85">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200/90 bg-white/85 px-4 backdrop-blur-md sm:px-6 print:hidden dark:border-slate-800/90 dark:bg-slate-950/85">
           <div className="flex items-center gap-3">
             <button
               type="button"

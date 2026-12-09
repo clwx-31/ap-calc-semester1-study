@@ -8,9 +8,11 @@ import { ModulePage } from './views/ModulePage';
 import { ReviewPacketPage } from './views/ReviewPacketPage';
 import { FormulaModal, FormulaSheetContent } from './views/FormulaSheetView';
 import { FinalExamPage } from './views/FinalExamPage';
+import { Unit5TestPrepPage } from './unit5/Unit5TestPrepPage';
 
 const VALID_ROUTES: RouteId[] = [
   'overview',
+  'unit-5-prep',
   'module-1',
   'module-2',
   'module-3',
@@ -77,6 +79,8 @@ export const App: React.FC = () => {
           onResetProgress={resetProgress}
         />
       )}
+
+      {activeRoute === 'unit-5-prep' && <Unit5TestPrepPage />}
 
       {activeModule && (
         <ModulePage
