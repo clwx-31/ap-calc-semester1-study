@@ -7,6 +7,7 @@ import {
   Download,
   FileText,
   FunctionSquare,
+  Laptop,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
@@ -55,6 +56,15 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               solutions (all 29 problems), and AP-style self-checking quizzes.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('computer-only')}
+                className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-xs transition hover:bg-cyan-300"
+              >
+                <Laptop className="h-4 w-4" />
+                Computer-Only Mode (No Paper)
+                <ArrowRight className="h-4 w-4" />
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('unit-5-prep')}

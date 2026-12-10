@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import {
   Award,
   BookOpen,
+  Calculator,
   Compass,
   Download,
   FileText,
   FunctionSquare,
+  Laptop,
   Menu,
   Moon,
   Sparkles,
@@ -23,6 +25,7 @@ interface LayoutProps {
   dark: boolean;
   onToggleTheme: () => void;
   onOpenFormulaModal: () => void;
+  onOpenToolkit: (tab?: 'calc' | 'scratchpad') => void;
   children: React.ReactNode;
 }
 
@@ -35,6 +38,7 @@ export const Layout: React.FC<LayoutProps> = ({
   dark,
   onToggleTheme,
   onOpenFormulaModal,
+  onOpenToolkit,
   children,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -92,6 +96,30 @@ export const Layout: React.FC<LayoutProps> = ({
           >
             <Compass className="h-4 w-4" />
             Study Dashboard
+          </button>
+
+          <button
+            type="button"
+            onClick={() => go('computer-only')}
+            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
+              activeRoute === 'computer-only'
+                ? 'bg-navy-700 text-white shadow-xs dark:bg-blue-600'
+                : 'border border-cyan-300/80 bg-cyan-50/70 text-cyan-950 hover:bg-cyan-100/80 dark:border-cyan-800/70 dark:bg-cyan-950/35 dark:text-cyan-200 dark:hover:bg-cyan-950/55'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Laptop className="h-4 w-4 shrink-0" />
+              Computer-Only Mode
+            </span>
+            <span
+              className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                activeRoute === 'computer-only'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-cyan-200/80 text-cyan-900 dark:bg-cyan-900/60 dark:text-cyan-200'
+              }`}
+            >
+              No Paper
+            </span>
           </button>
 
           <button
@@ -289,6 +317,16 @@ export const Layout: React.FC<LayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenToolkit('calc')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300 bg-cyan-50/70 px-3 py-1.5 text-xs font-semibold text-cyan-900 transition hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200 dark:hover:bg-cyan-950"
+              title="Open built-in Electronic Calculator & Digital Scratchpad"
+            >
+              <Calculator className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Calc &amp; Pad</span>
+              <span className="sm:hidden">Calc</span>
+            </button>
             <button
               type="button"
               onClick={onOpenFormulaModal}

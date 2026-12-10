@@ -1,9 +1,10 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, Lightbulb } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Laptop, Lightbulb } from 'lucide-react';
 import type { ModuleId, ModuleMeta, RouteId } from '../types/study';
 import { MathBlock, MathText } from '../components/MathText';
 import { StepReveal } from '../components/StepReveal';
 import { QuizEngine } from '../components/QuizEngine';
+import { ElectronicUnitSection } from '../components/ElectronicUnitSection';
 import { SecantTangentDiagram } from '../diagrams/SecantTangentDiagram';
 import { PiecewiseContinuityDiagram } from '../diagrams/PiecewiseContinuityDiagram';
 import { FunctionDerivativeDiagram } from '../diagrams/FunctionDerivativeDiagram';
@@ -19,6 +20,9 @@ interface ModulePageProps {
   allModules: ModuleMeta[];
   savedResults: Record<string, boolean>;
   onRecordAnswer: (questionId: string, correct: boolean) => void;
+  electronicCompletedIds: string[];
+  onCompleteElectronicDrill: (id: string) => void;
+  onOpenToolkit: (tab: 'calc' | 'scratchpad') => void;
   onNavigate: (route: RouteId) => void;
 }
 
@@ -59,6 +63,9 @@ export const ModulePage: React.FC<ModulePageProps> = ({
   allModules,
   savedResults,
   onRecordAnswer,
+  electronicCompletedIds,
+  onCompleteElectronicDrill,
+  onOpenToolkit,
   onNavigate,
 }) => {
   const idx = allModules.findIndex((m) => m.id === module.id);
@@ -83,6 +90,20 @@ export const ModulePage: React.FC<ModulePageProps> = ({
         <p className="max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
           {module.subtitle}
         </p>
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById(`electronic-${module.id}`)
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-300 bg-cyan-50 px-3.5 py-2 text-xs font-bold text-cyan-900 transition hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200"
+          >
+            <Laptop className="h-4 w-4" />
+            Jump to Unit {module.number} Computer-Only Section (No Paper Needed)
+          </button>
+        </div>
       </header>
 
       {/* Concept Reference Cards */}
@@ -174,6 +195,15 @@ export const ModulePage: React.FC<ModulePageProps> = ({
           ))}
         </div>
       </section>
+
+      {/* Per-Unit Computer-Only / Electronic Section */}
+      <ElectronicUnitSection
+        moduleId={module.id}
+        unitLabel={`Unit ${module.number}: ${module.shortTitle}`}
+        completedIds={electronicCompletedIds}
+        onCompleteDrill={onCompleteElectronicDrill}
+        onOpenToolkit={onOpenToolkit}
+      />
 
       {/* Practice Quiz */}
       <QuizEngine
