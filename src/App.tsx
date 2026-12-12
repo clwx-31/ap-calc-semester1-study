@@ -5,6 +5,7 @@ import { ALL_QUIZ_QUESTIONS, MODULES } from './data/modules';
 import { useStudyProgress, useTheme } from './hooks/useStudyProgress';
 import { useElectronicProgress } from './hooks/useElectronicProgress';
 import { usePracticeBankProgress } from './hooks/usePracticeBankProgress';
+import { useUnitTestProgress } from './hooks/useUnitTestProgress';
 import type { ModuleId, RouteId } from './types/study';
 import { OverviewPage } from './views/OverviewPage';
 import { ModulePage } from './views/ModulePage';
@@ -48,6 +49,7 @@ export const App: React.FC = () => {
     getUnitElectronicCount,
   } = useElectronicProgress();
   const { bankState, recordBankAnswer, resetModuleBank } = usePracticeBankProgress();
+  const { recordUnitTestResult, getUnitTestStats } = useUnitTestProgress();
 
   const openToolkit = (tab: 'calc' | 'scratchpad' = 'calc') => {
     setToolkitTab(tab);
@@ -128,6 +130,8 @@ export const App: React.FC = () => {
           bankBestStreak={bankState.bestStreak}
           onRecordBankAnswer={recordBankAnswer}
           onResetModuleBank={resetModuleBank}
+          unitTestStats={getUnitTestStats(activeModule.id)}
+          onRecordUnitTest={recordUnitTestResult}
           onOpenToolkit={openToolkit}
           onNavigate={navigate}
         />
@@ -148,7 +152,9 @@ export const App: React.FC = () => {
           bestScore={progress.bestExamScore}
           examsCompleted={progress.examsCompleted}
           onRecordAnswer={recordAnswer}
+          onRecordBankAnswer={recordBankAnswer}
           onRecordExamResult={recordExamResult}
+          onOpenToolkit={openToolkit}
           onNavigate={navigate}
         />
       )}

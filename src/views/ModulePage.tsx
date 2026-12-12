@@ -1,13 +1,23 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, Dumbbell, Laptop, Lightbulb } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpenCheck,
+  ClipboardCheck,
+  Dumbbell,
+  Laptop,
+  Lightbulb,
+} from 'lucide-react';
 import type { ModuleId, ModuleMeta, RouteId } from '../types/study';
 import type { ProblemStatus } from '../hooks/usePracticeBankProgress';
+import type { UnitTestAttempt, UnitTestModuleStats } from '../hooks/useUnitTestProgress';
 import { MODULE_BANK_COUNTS } from '../data/practiceBank';
 import { MathBlock, MathText } from '../components/MathText';
 import { StepReveal } from '../components/StepReveal';
 import { QuizEngine } from '../components/QuizEngine';
 import { ElectronicUnitSection } from '../components/ElectronicUnitSection';
 import { PracticeBankSection } from '../components/PracticeBankSection';
+import { UnitPracticeTestSection } from '../components/UnitPracticeTestSection';
 import { SecantTangentDiagram } from '../diagrams/SecantTangentDiagram';
 import { PiecewiseContinuityDiagram } from '../diagrams/PiecewiseContinuityDiagram';
 import { FunctionDerivativeDiagram } from '../diagrams/FunctionDerivativeDiagram';
@@ -30,6 +40,8 @@ interface ModulePageProps {
   bankBestStreak: number;
   onRecordBankAnswer: (problemId: string, correct: boolean) => void;
   onResetModuleBank: (problemIds: string[]) => void;
+  unitTestStats: UnitTestModuleStats;
+  onRecordUnitTest: (moduleId: ModuleId, attempt: Omit<UnitTestAttempt, 'timestamp'>) => void;
   onOpenToolkit: (tab: 'calc' | 'scratchpad') => void;
   onNavigate: (route: RouteId) => void;
 }
@@ -78,6 +90,8 @@ export const ModulePage: React.FC<ModulePageProps> = ({
   bankBestStreak,
   onRecordBankAnswer,
   onResetModuleBank,
+  unitTestStats,
+  onRecordUnitTest,
   onOpenToolkit,
   onNavigate,
 }) => {
@@ -105,6 +119,18 @@ export const ModulePage: React.FC<ModulePageProps> = ({
           {module.subtitle}
         </p>
         <div className="flex flex-wrap gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById(`unit-test-${module.id}`)
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+          >
+            <ClipboardCheck className="h-4 w-4" />
+            Jump to Unit {module.number} Timed Test (6–10 Qs • 15–20 min)
+          </button>
           <button
             type="button"
             onClick={() =>
@@ -228,6 +254,17 @@ export const ModulePage: React.FC<ModulePageProps> = ({
         unitLabel={`Unit ${module.number}: ${module.shortTitle}`}
         completedIds={electronicCompletedIds}
         onCompleteDrill={onCompleteElectronicDrill}
+        onOpenToolkit={onOpenToolkit}
+      />
+
+      {/* Per-Unit Timed Random Practice Test (6–10 Qs, 15–20 min) */}
+      <UnitPracticeTestSection
+        moduleId={module.id}
+        moduleNumber={module.number}
+        unitShortTitle={module.shortTitle}
+        stats={unitTestStats}
+        onRecordResult={onRecordUnitTest}
+        onRecordBankAnswer={onRecordBankAnswer}
         onOpenToolkit={onOpenToolkit}
       />
 

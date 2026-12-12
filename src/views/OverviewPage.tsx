@@ -206,11 +206,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <Award className="h-5 w-5" />
             </div>
             <h2 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-              Cumulative Final Exam Mode
+              Semester Practice Exam
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Timed or untimed mixed assessment across all 6 units with instant module-by-module
-              diagnostic scoring.
+              Timed 30–45 min combined exam (15–20 random problems across all 6 units) with instant
+              module-by-module diagnostics.
             </p>
           </div>
           <div className="mt-4 flex items-center justify-between text-xs font-semibold text-navy-700 dark:text-blue-400">
