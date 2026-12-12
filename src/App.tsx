@@ -4,6 +4,7 @@ import { ElectronicToolkit } from './components/ElectronicToolkit';
 import { ALL_QUIZ_QUESTIONS, MODULES } from './data/modules';
 import { useStudyProgress, useTheme } from './hooks/useStudyProgress';
 import { useElectronicProgress } from './hooks/useElectronicProgress';
+import { usePracticeBankProgress } from './hooks/usePracticeBankProgress';
 import type { ModuleId, RouteId } from './types/study';
 import { OverviewPage } from './views/OverviewPage';
 import { ModulePage } from './views/ModulePage';
@@ -46,6 +47,7 @@ export const App: React.FC = () => {
     resetElectronicProgress,
     getUnitElectronicCount,
   } = useElectronicProgress();
+  const { bankState, recordBankAnswer, resetModuleBank } = usePracticeBankProgress();
 
   const openToolkit = (tab: 'calc' | 'scratchpad' = 'calc') => {
     setToolkitTab(tab);
@@ -92,6 +94,7 @@ export const App: React.FC = () => {
         <OverviewPage
           modules={MODULES}
           progress={progress}
+          bankResults={bankState.results}
           getMasteryPercent={getMasteryPercent}
           onNavigate={navigate}
           onResetProgress={resetProgress}
@@ -120,6 +123,11 @@ export const App: React.FC = () => {
           onRecordAnswer={recordAnswer}
           electronicCompletedIds={electronicCompletedIds}
           onCompleteElectronicDrill={markDrillComplete}
+          bankResults={bankState.results}
+          bankStreak={bankState.streak}
+          bankBestStreak={bankState.bestStreak}
+          onRecordBankAnswer={recordBankAnswer}
+          onResetModuleBank={resetModuleBank}
           onOpenToolkit={openToolkit}
           onNavigate={navigate}
         />

@@ -12,11 +12,18 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { ModuleId, ModuleMeta, RouteId, StudyProgress } from '../types/study';
+import type { ProblemStatus } from '../hooks/usePracticeBankProgress';
 import { ALL_QUIZ_QUESTIONS } from '../data/modules';
+import {
+  getPracticeBankForModule,
+  MODULE_BANK_COUNTS,
+  TOTAL_PRACTICE_BANK_COUNT,
+} from '../data/practiceBank';
 
 interface OverviewPageProps {
   modules: ModuleMeta[];
   progress: StudyProgress;
+  bankResults: Record<string, ProblemStatus>;
   getMasteryPercent: (id: ModuleId) => number;
   onNavigate: (route: RouteId) => void;
   onResetProgress: () => void;
@@ -25,6 +32,7 @@ interface OverviewPageProps {
 export const OverviewPage: React.FC<OverviewPageProps> = ({
   modules,
   progress,
+  bankResults,
   getMasteryPercent,
   onNavigate,
   onResetProgress,
@@ -34,6 +42,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
     (q) => progress.quizResults[q.id] === true,
   ).length;
   const overallPercent = totalQuiz > 0 ? Math.round((totalMastered / totalQuiz) * 100) : 0;
+  const totalBankMastered = Object.values(bankResults).filter((s) => s === 'correct').length;
   const packetCount = progress.completedPacket.length;
   const pdfUrl = `${import.meta.env.BASE_URL}AP-Calculus-Semester-1-Review-Packet.pdf`;
 
@@ -53,7 +62,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             <p className="max-w-2xl text-sm leading-relaxed text-blue-100/90 sm:text-base">
               Master Limits, Derivatives, Motion, Related Rates, Curve Sketching, MVT, Optimization,
               and Riemann Sums with 60fps interactive visualizers, step-by-step Review Packet
-              solutions (all 29 problems), and AP-style self-checking quizzes.
+              solutions (all 29 problems), and <strong>{TOTAL_PRACTICE_BANK_COUNT}+</strong> high-repetition
+              unit practice problems aligned to Hughes-Hallett (6th Ed.).
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <button
@@ -116,13 +126,19 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 style={{ width: `${overallPercent}%` }}
               />
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-3 text-xs">
+            <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/15 pt-3 text-xs">
               <div>
                 <div className="text-blue-200">Review Packet</div>
                 <div className="font-mono text-sm font-bold tabular-nums">{packetCount} / 29</div>
               </div>
               <div>
-                <div className="text-blue-200">Best Final Exam</div>
+                <div className="text-blue-200">Practice Bank</div>
+                <div className="font-mono text-sm font-bold tabular-nums">
+                  {totalBankMastered}/{TOTAL_PRACTICE_BANK_COUNT}
+                </div>
+              </div>
+              <div>
+                <div className="text-blue-200">Best Final</div>
                 <div className="font-mono text-sm font-bold tabular-nums">
                   {progress.bestExamScore !== null ? `${progress.bestExamScore}%` : '—'}
                 </div>
@@ -235,6 +251,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <div className="grid gap-4 md:grid-cols-2">
           {modules.map((mod) => {
             const pct = getMasteryPercent(mod.id);
+            const modBank = getPracticeBankForModule(mod.id);
+            const modBankMastered = modBank.filter((p) => bankResults[p.id] === 'correct').length;
+            const modBankTotal = MODULE_BANK_COUNTS[mod.id];
             return (
               <button
                 key={mod.id}
@@ -275,6 +294,12 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       className="h-full rounded-full bg-navy-700 transition-all duration-300 dark:bg-blue-500"
                       style={{ width: `${pct}%` }}
                     />
+                  </div>
+                  <div className="flex items-center justify-between pt-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                    <span>Repetition Bank ({modBankTotal} Qs)</span>
+                    <span className="font-mono tabular-nums">
+                      {modBankMastered}/{modBankTotal} mastered
+                    </span>
                   </div>
                 </div>
               </button>

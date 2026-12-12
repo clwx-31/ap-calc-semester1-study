@@ -1,10 +1,13 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, BookOpenCheck, Laptop, Lightbulb } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenCheck, Dumbbell, Laptop, Lightbulb } from 'lucide-react';
 import type { ModuleId, ModuleMeta, RouteId } from '../types/study';
+import type { ProblemStatus } from '../hooks/usePracticeBankProgress';
+import { MODULE_BANK_COUNTS } from '../data/practiceBank';
 import { MathBlock, MathText } from '../components/MathText';
 import { StepReveal } from '../components/StepReveal';
 import { QuizEngine } from '../components/QuizEngine';
 import { ElectronicUnitSection } from '../components/ElectronicUnitSection';
+import { PracticeBankSection } from '../components/PracticeBankSection';
 import { SecantTangentDiagram } from '../diagrams/SecantTangentDiagram';
 import { PiecewiseContinuityDiagram } from '../diagrams/PiecewiseContinuityDiagram';
 import { FunctionDerivativeDiagram } from '../diagrams/FunctionDerivativeDiagram';
@@ -22,6 +25,11 @@ interface ModulePageProps {
   onRecordAnswer: (questionId: string, correct: boolean) => void;
   electronicCompletedIds: string[];
   onCompleteElectronicDrill: (id: string) => void;
+  bankResults: Record<string, ProblemStatus>;
+  bankStreak: number;
+  bankBestStreak: number;
+  onRecordBankAnswer: (problemId: string, correct: boolean) => void;
+  onResetModuleBank: (problemIds: string[]) => void;
   onOpenToolkit: (tab: 'calc' | 'scratchpad') => void;
   onNavigate: (route: RouteId) => void;
 }
@@ -65,12 +73,18 @@ export const ModulePage: React.FC<ModulePageProps> = ({
   onRecordAnswer,
   electronicCompletedIds,
   onCompleteElectronicDrill,
+  bankResults,
+  bankStreak,
+  bankBestStreak,
+  onRecordBankAnswer,
+  onResetModuleBank,
   onOpenToolkit,
   onNavigate,
 }) => {
   const idx = allModules.findIndex((m) => m.id === module.id);
   const prevMod = idx > 0 ? allModules[idx - 1] : null;
   const nextMod = idx < allModules.length - 1 ? allModules[idx + 1] : null;
+  const bankTotal = MODULE_BANK_COUNTS[module.id];
 
   return (
     <div className="space-y-10">
@@ -90,7 +104,19 @@ export const ModulePage: React.FC<ModulePageProps> = ({
         <p className="max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
           {module.subtitle}
         </p>
-        <div className="pt-1">
+        <div className="flex flex-wrap gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById(`practice-bank-${module.id}`)
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="inline-flex items-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-900 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200"
+          >
+            <Dumbbell className="h-4 w-4" />
+            Jump to Unit {module.number} Practice Bank ({bankTotal} Repetition Problems)
+          </button>
           <button
             type="button"
             onClick={() =>
@@ -202,6 +228,19 @@ export const ModulePage: React.FC<ModulePageProps> = ({
         unitLabel={`Unit ${module.number}: ${module.shortTitle}`}
         completedIds={electronicCompletedIds}
         onCompleteDrill={onCompleteElectronicDrill}
+        onOpenToolkit={onOpenToolkit}
+      />
+
+      {/* Per-Unit Massive High-Repetition Practice Bank (150+ Problems) */}
+      <PracticeBankSection
+        moduleId={module.id}
+        moduleNumber={module.number}
+        unitShortTitle={module.shortTitle}
+        results={bankResults}
+        streak={bankStreak}
+        bestStreak={bankBestStreak}
+        onRecordAnswer={onRecordBankAnswer}
+        onResetModule={onResetModuleBank}
         onOpenToolkit={onOpenToolkit}
       />
 

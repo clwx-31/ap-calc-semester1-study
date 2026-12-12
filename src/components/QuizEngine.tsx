@@ -15,7 +15,7 @@ export function parseNumericExpression(raw: string): number | null {
     .replace(/\s+/g, '');
   if (!cleaned) return null;
 
-  // Tokenize numbers, pi, sqrt, operators, parentheses
+  // Tokenize numbers, pi, e, sqrt, ln, exp, abs, operators, parentheses
   const tokens: string[] = [];
   let i = 0;
   while (i < cleaned.length) {
@@ -29,6 +29,18 @@ export function parseNumericExpression(raw: string): number | null {
     } else if (cleaned.startsWith('sqrt', i)) {
       tokens.push('sqrt');
       i += 4;
+    } else if (cleaned.startsWith('exp', i)) {
+      tokens.push('exp');
+      i += 3;
+    } else if (cleaned.startsWith('abs', i)) {
+      tokens.push('abs');
+      i += 3;
+    } else if (cleaned.startsWith('ln', i)) {
+      tokens.push('ln');
+      i += 2;
+    } else if (ch === 'e' && (i === 0 || !/[0-9.]/.test(cleaned[i - 1]))) {
+      tokens.push('e');
+      i++;
     } else if (/[0-9.]/.test(ch)) {
       let num = '';
       while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) {
@@ -48,8 +60,8 @@ export function parseNumericExpression(raw: string): number | null {
     const prev = expanded[expanded.length - 1];
     if (
       prev !== undefined &&
-      (prev === ')' || prev === 'pi' || /^[0-9.]+$/.test(prev)) &&
-      (cur === '(' || cur === 'pi' || cur === 'sqrt')
+      (prev === ')' || prev === 'pi' || prev === 'e' || /^[0-9.]+$/.test(prev)) &&
+      (cur === '(' || cur === 'pi' || cur === 'e' || cur === 'sqrt' || cur === 'ln' || cur === 'exp' || cur === 'abs')
     ) {
       expanded.push('*');
     }
@@ -109,14 +121,21 @@ export function parseNumericExpression(raw: string): number | null {
       consume();
       return Math.PI;
     }
-    if (tok === 'sqrt') {
+    if (tok === 'e') {
+      consume();
+      return Math.E;
+    }
+    if (tok === 'sqrt' || tok === 'ln' || tok === 'exp' || tok === 'abs') {
       consume();
       if (peek() !== '(') return NaN;
       consume();
       const inner = parseExpr();
       if (peek() !== ')') return NaN;
       consume();
-      return Math.sqrt(inner);
+      if (tok === 'sqrt') return Math.sqrt(inner);
+      if (tok === 'ln') return Math.log(inner);
+      if (tok === 'exp') return Math.exp(inner);
+      return Math.abs(inner);
     }
     if (tok === '(') {
       consume();

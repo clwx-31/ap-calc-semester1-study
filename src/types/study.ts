@@ -67,6 +67,15 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export type DifficultyLevel = 'Core' | 'Standard' | 'Challenge';
+
+export interface PracticeBankProblem extends QuizQuestion {
+  topic: string;
+  sourceRef: string;
+  difficulty: DifficultyLevel;
+  hint: string;
+}
+
 export interface ModuleMeta {
   id: ModuleId;
   number: number;

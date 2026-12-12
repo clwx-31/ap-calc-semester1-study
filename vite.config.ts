@@ -13,6 +13,7 @@ export default defineConfig({
           if (id.includes('node_modules/katex')) return 'katex';
           if (id.includes('node_modules/lucide-react')) return 'icons';
           if (id.includes('/src/unit5/')) return 'unit5';
+          if (id.includes('/src/data/practiceBank/')) return 'practiceBank';
           return undefined;
         },
       },

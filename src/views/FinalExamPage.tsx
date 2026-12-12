@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle2, Clock, Play, RotateCcw, XCircle } from 'lucide-react';
 import { ALL_QUIZ_QUESTIONS, MODULES } from '../data/modules';
-import type { QuizQuestion, RouteId } from '../types/study';
+import {
+  getPracticeBankForModule,
+  TOTAL_PRACTICE_BANK_COUNT,
+} from '../data/practiceBank';
+import type { ModuleId, QuizQuestion, RouteId } from '../types/study';
 import { MathText } from '../components/MathText';
 import { parseNumericExpression } from '../components/QuizEngine';
 
@@ -30,7 +34,7 @@ export const FinalExamPage: React.FC<FinalExamPageProps> = ({
   onNavigate,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'active' | 'results'>('setup');
-  const [questionCount, setQuestionCount] = useState<number>(12);
+  const [examMode, setExamMode] = useState<'core-12' | 'core-all' | 'mega-24' | 'mega-42'>('core-12');
   const [timed, setTimed] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(1800);
 
@@ -52,12 +56,33 @@ export const FinalExamPage: React.FC<FinalExamPageProps> = ({
   }, [phase, timed, secondsLeft]);
 
   const startExam = () => {
-    const picked = shuffle(ALL_QUIZ_QUESTIONS).slice(0, Math.min(questionCount, ALL_QUIZ_QUESTIONS.length));
+    let picked: QuizQuestion[] = [];
+    if (examMode === 'core-12') {
+      picked = shuffle(ALL_QUIZ_QUESTIONS).slice(0, Math.min(12, ALL_QUIZ_QUESTIONS.length));
+      setSecondsLeft(1500);
+    } else if (examMode === 'core-all') {
+      picked = shuffle(ALL_QUIZ_QUESTIONS);
+      setSecondsLeft(2700);
+    } else {
+      const perMod = examMode === 'mega-24' ? 4 : 7;
+      const modIds: ModuleId[] = [
+        'module-1',
+        'module-2',
+        'module-3',
+        'module-4',
+        'module-5',
+        'module-6',
+      ];
+      const balanced = modIds.flatMap((id) =>
+        shuffle(getPracticeBankForModule(id)).slice(0, perMod),
+      );
+      picked = shuffle(balanced);
+      setSecondsLeft(examMode === 'mega-24' ? 2700 : 4500);
+    }
     setExamQuestions(picked);
     setMcqAnswers({});
     setNumAnswers({});
     setGradedResults({});
-    setSecondsLeft(questionCount >= 20 ? 2700 : 1500);
     setPhase('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -120,26 +145,38 @@ export const FinalExamPage: React.FC<FinalExamPageProps> = ({
         <div className="grid gap-5 md:grid-cols-12">
           <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs md:col-span-8 dark:border-slate-800 dark:bg-slate-900">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Exam Length</h2>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Exam Length &amp; Question Pool</h2>
               <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                {[
-                  {
-                    n: 12,
-                    title: 'Quick Practice Sprint (12 Qs)',
-                    desc: 'Balanced mix across all 6 modules (~20–25 min).',
-                  },
-                  {
-                    n: ALL_QUIZ_QUESTIONS.length,
-                    title: `Full Cumulative Final (${ALL_QUIZ_QUESTIONS.length} Qs)`,
-                    desc: 'Every Semester 1 mastery question shuffled (~45 min).',
-                  },
-                ].map((opt) => (
+                {(
+                  [
+                    {
+                      mode: 'core-12',
+                      title: 'Quick Practice Sprint (12 Qs)',
+                      desc: 'Balanced mix from core quizzes (~25 min).',
+                    },
+                    {
+                      mode: 'core-all',
+                      title: `Core Mastery Final (${ALL_QUIZ_QUESTIONS.length} Qs)`,
+                      desc: 'Every core Semester 1 mastery question shuffled (~45 min).',
+                    },
+                    {
+                      mode: 'mega-24',
+                      title: 'Mega Bank Fresh Final (24 Qs)',
+                      desc: `4 random problems per unit drawn from all ${TOTAL_PRACTICE_BANK_COUNT} practice bank variations (~45 min).`,
+                    },
+                    {
+                      mode: 'mega-42',
+                      title: 'Full AP-Length Endurance Final (42 Qs)',
+                      desc: `7 random problems per unit from all ${TOTAL_PRACTICE_BANK_COUNT} variations (~75 min).`,
+                    },
+                  ] as const
+                ).map((opt) => (
                   <button
-                    key={opt.n}
+                    key={opt.mode}
                     type="button"
-                    onClick={() => setQuestionCount(opt.n)}
+                    onClick={() => setExamMode(opt.mode)}
                     className={`rounded-xl border p-4 text-left transition ${
-                      questionCount === opt.n
+                      examMode === opt.mode
                         ? 'border-navy-700 bg-navy-50/70 dark:border-blue-500 dark:bg-blue-950/30'
                         : 'border-slate-200 hover:border-slate-300 dark:border-slate-700'
                     }`}
@@ -163,7 +200,13 @@ export const FinalExamPage: React.FC<FinalExamPageProps> = ({
                     Countdown Timer
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400">
-                    Simulate AP exam pacing ({questionCount >= 20 ? '45 minutes' : '25 minutes'})
+                    Simulate AP exam pacing (
+                    {examMode === 'core-12'
+                      ? '25 minutes'
+                      : examMode === 'mega-42'
+                        ? '75 minutes'
+                        : '45 minutes'}
+                    )
                   </div>
                 </div>
               </div>
